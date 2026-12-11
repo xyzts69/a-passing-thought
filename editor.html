@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
-<title>寫作桌 · 念頭筆記本</title><link rel="icon" href="notebook-icon.svg"><link rel="stylesheet" href="writer.css"><script type="module" src="writer-owner.js?v=1"></script>
+<title>寫作桌 · 念頭筆記本</title><link rel="icon" href="notebook-icon.svg"><link rel="stylesheet" href="writer.css?v=touch-1"><script type="module" src="writer-owner.js?v=2"></script>
 <style>
 #entrance{max-width:34rem;margin:clamp(2rem,9vh,6rem) auto;line-height:1.7}#entrance h1{font:500 2.3rem "Songti TC","Noto Serif TC",serif;margin:0}#entrance label{display:block;margin-top:1.5rem}#owner-key{width:100%;padding:.65rem;margin:.35rem 0 1rem;font:inherit;background:transparent;color:inherit;border:1px solid var(--line);border-radius:4px}#entrance details{margin:1.2rem 0;color:var(--muted);font-size:.9rem}#entrance summary{cursor:pointer}#entrance a{color:var(--accent)}#access-status{color:var(--accent);min-height:1.5em}
 </style>
@@ -15,12 +15,14 @@
 <details><summary>第一次登入？</summary><p>可沿用發布用的權杖。若要建立新的細緻權杖，選擇儲存庫 <strong>a-passing-thought</strong>。若也要發表文章，將 Contents 設為 Read and write。</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">到 GitHub 建立權杖 ↗</a></details>
 <p class="minor">權杖只用在這次開啟的分頁，重新整理或登出後需再驗證。</p><a href="./">← 回到筆記目錄</a></main>
 <div id="workspace" hidden inert></div><template id="writer-content">
-<main>
-<div class="mast"><h1>寫作桌</h1><div role="status" id="status">草稿存在這個瀏覽器</div></div>
-<nav aria-label="文章"><label>開啟筆記 <select id="shelf"><option value="">選擇一篇…</option></select></label><button id="new">新筆記</button><button id="preview" aria-pressed="false">預覽</button><button id="lock">登出寫作桌</button></nav>
+<main class="desk">
+<div class="mast"><h1>寫作桌</h1></div>
+<nav class="note-menu" aria-label="文章"><label><span class="sr">開啟筆記</span><select id="shelf"><option value="">開啟筆記…</option></select></label><button id="new">新筆記</button>
+<details class="file-menu"><summary>更多</summary><div><button id="backup">下載草稿</button><button id="restore">匯入草稿</button><button id="lock">登出寫作桌</button></div></details><input hidden id="backup-file" type="file" accept=".json"></nav>
 <div id="paper"><label class="sr" for="title">文章標題</label><input autocomplete="off" id="title" placeholder="文章標題"><h2 id="preview-title" hidden></h2><div id="blocks"></div>
 <div id="insert"><button id="addText">＋ 段落</button><button id="addPhoto">＋ 照片</button><input id="photos" hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
-<footer><span>草稿只在這個瀏覽器自動儲存。清除網站資料前，請先下載備份。</span><div><button id="backup">下載草稿</button><button id="restore">匯入草稿</button><input hidden id="backup-file" type="file" accept=".json"><button class="primary" id="publish">準備公開</button></div></footer>
+<div class="publish-tools" role="group" aria-label="文章預覽與發表"><div role="status" id="status">草稿存在這個瀏覽器</div><button id="preview" aria-pressed="false">預覽</button><button class="primary" id="publish">準備公開</button></div>
+<footer>草稿存在這台裝置。換裝置續寫，可在「更多」下載草稿，再到另一台裝置匯入。</footer>
 </main>
 <dialog id="publish-box"><h2>公開到念頭筆記本</h2><p id="summary"></p><p>確認後，文章和新增的照片會一起送到公開的 GitHub 儲存庫。</p>
 <p class="minor">將使用這次登入的 GitHub 帳號 xyzts69 發表。</p>
