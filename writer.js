@@ -284,38 +284,45 @@ async function publish(token) {
   return {path,sha:blob.sha,content};
 }
 function on(id,event,fn){$(id).addEventListener(event,e=>Promise.resolve().then(()=>fn(e)).catch(err=>status(err.message)));}
-on('title','input',()=>{draft.title=$('title').value;edited();});
-on('new','click',()=>switchTo('new'));on('shelf','change',()=>switchTo($('shelf').value));
-on('preview','click',()=>{preview=!preview;render();});
-on('addText','click',()=>addText(draft.blocks.length));on('addPhoto','click',()=>pick(draft.blocks.length));on('photos','change',loadPhotos);
-on('backup','click',backup);on('restore','click',()=>$('backup-file').click());
-on('backup-file','change',async()=>{const f=$('backup-file').files[0];$('backup-file').value='';if(!f)return;const next=validatedBackup(JSON.parse(await f.text()).draft);await save();draft=next;preview=false;selected='';edited();render();});
-on('publish','click',()=>{if(!draft.title.trim() || !bodyText(draft.blocks).trim())throw Error('請先寫下標題和內容。');$('summary').textContent='即將公開《'+draft.title+'》';$('publish-status').textContent='';$('publish-box').showModal();});
-on('cancel','click',()=>$('publish-box').close());on('publish-box','close',()=>{$('key').value='';});
-$('publish-box').addEventListener('cancel',e=>{if($('confirm').disabled)e.preventDefault();});
-on('confirm','click',async()=>{
-  const token=$('key').value.trim();
-  if(!token){$('publish-status').textContent='請先輸入這次發布使用的權杖。';$('key').focus();return;}
-  $('key').value='';$('key').disabled=true;$('confirm').disabled=true;$('cancel').disabled=true;$('publish-status').textContent='正在送出文章與照片…';
-  try {
-    await save();
-    const {path,sha,content}=await publish(token), refreshed=importPost(content,draft.title,path,sha);
-    Object.assign(draft,{...refreshed,id:draft.id,rev:draft.rev});
-    if(!catalog.some(p=>p.path===path))catalog.unshift({path,title:draft.title});
-    else catalog.find(p=>p.path===path).title=draft.title;
-    edited();render();$('publish-box').close();
-    await save();status('已提交到 GitHub，網站部署完成後就能閱讀。');
-  } catch(e){$('publish-status').textContent=e.message || '送出失敗，草稿仍在。';}
-  finally{$('confirm').disabled=false;$('cancel').disabled=false;$('key').disabled=false;}
-});
-window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden && dirty)save().catch(e=>status(e.message));});
-async function init() {
-  render();
-  const r=indexedDB.open('passing-thought-writer-v1',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'});
-  r.onsuccess=()=>{db=r.result;shelf().catch(e=>status(e.message));};r.onerror=()=>status('此瀏覽器無法儲存草稿，請下載備份。');
-  try{const r=await fetch('editor-notes.json',{cache:'no-store'});if(!r.ok)throw Error();catalog=(await r.json()).filter(p=>okPath(p.path));await shelf();}
-  catch{status('文章清單讀取失敗，可稍後重新整理。');}
+export function startWriter(session) {
+  on('lock','click',async()=>{
+    const workspace=$('workspace');
+    workspace.inert=true;
+    try {await save();session.signOut();}
+    catch(error){workspace.inert=false;throw error;}
+  });
+  on('title','input',()=>{draft.title=$('title').value;edited();});
+  on('new','click',()=>switchTo('new'));on('shelf','change',()=>switchTo($('shelf').value));
+  on('preview','click',()=>{preview=!preview;render();});
+  on('addText','click',()=>addText(draft.blocks.length));on('addPhoto','click',()=>pick(draft.blocks.length));on('photos','change',loadPhotos);
+  on('backup','click',backup);on('restore','click',()=>$('backup-file').click());
+  on('backup-file','change',async()=>{const f=$('backup-file').files[0];$('backup-file').value='';if(!f)return;const next=validatedBackup(JSON.parse(await f.text()).draft);await save();draft=next;preview=false;selected='';edited();render();});
+  on('publish','click',()=>{if(!draft.title.trim() || !bodyText(draft.blocks).trim())throw Error('請先寫下標題和內容。');$('summary').textContent='即將公開《'+draft.title+'》';$('publish-status').textContent='';$('publish-box').showModal();});
+  on('cancel','click',()=>$('publish-box').close());
+  $('publish-box').addEventListener('cancel',e=>{if($('confirm').disabled)e.preventDefault();});
+  on('confirm','click',async()=>{
+    $('confirm').disabled=true;$('cancel').disabled=true;$('publish-status').textContent='正在確認身分並送出文章與照片…';
+    try {
+      await save();
+      const token=await session.publicationToken();
+      const {path,sha,content}=await publish(token), refreshed=importPost(content,draft.title,path,sha);
+      Object.assign(draft,{...refreshed,id:draft.id,rev:draft.rev});
+      if(!catalog.some(p=>p.path===path))catalog.unshift({path,title:draft.title});
+      else catalog.find(p=>p.path===path).title=draft.title;
+      edited();render();$('publish-box').close();
+      await save();status('已提交到 GitHub，網站部署完成後就能閱讀。');
+    } catch(e){$('publish-status').textContent=e.message || '送出失敗，草稿仍在。';}
+    finally{$('confirm').disabled=false;$('cancel').disabled=false;}
+  });
+  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && dirty)save().catch(e=>status(e.message));});
+  async function init() {
+    render();
+    const r=indexedDB.open('passing-thought-writer-v1',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'});
+    r.onsuccess=()=>{db=r.result;shelf().catch(e=>status(e.message));};r.onerror=()=>status('此瀏覽器無法儲存草稿，請下載備份。');
+    try{const r=await fetch('editor-notes.json',{cache:'no-store'});if(!r.ok)throw Error();catalog=(await r.json()).filter(p=>okPath(p.path));await shelf();}
+    catch{status('文章清單讀取失敗，可稍後重新整理。');}
+  }
+  init();
 }
-init();
