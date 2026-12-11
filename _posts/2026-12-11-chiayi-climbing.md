@@ -2,12 +2,12 @@
 title: 蠻喜歡嘉攀
 ---
 
-<img width="600" height="800" alt="粗粒黑白攀岩牆特寫-1" src="https://github.com/user-attachments/assets/24b87b73-c302-47f3-a942-342ba42e9300" />
+<img width="300" height="400" alt="粗粒黑白攀岩牆特寫-1" src="https://github.com/user-attachments/assets/24b87b73-c302-47f3-a942-342ba42e9300" />
 
 
 蠻喜歡嘉攀。岩館常見的路線設計邏輯會從簡單到艱難各數十條，以相同顏色的岩塊作為路徑區分，不同難易度的路線有各自對應的膠帶顏色，膠帶標示在起攀點與完攀點旁，讓攀爬者一眼便可讀懂路線，總之，路線設計的重點是讓初學者或進階者都能感覺到成就。
 
-<img width="420" height="560" alt="乒乓桌上的雙木訓練握柄-5" src="https://github.com/user-attachments/assets/cebadb86-c506-4ee4-a2a1-20403b0174de" />
+<img width="300" height="400" alt="乒乓桌上的雙木訓練握柄-5" src="https://github.com/user-attachments/assets/cebadb86-c506-4ee4-a2a1-20403b0174de" />
 <img width="300" height="400" alt="直排三塊木製攀爬訓練塊-3" src="https://github.com/user-attachments/assets/0efb4848-c0d2-49fe-819f-c60c8cd4ccbb" />
 
 但嘉攀的岩塊似乎萬年不變，且幾乎每顆岩點都相當考驗指力，個人覺得嘉攀屬於狒狒、猩猩或松鼠專用之地，人類之流如我若爬完一條線下來沒pump，還要多多多多練練。
