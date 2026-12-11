@@ -1,0 +1,4 @@
+---
+layout: null
+---
+[{% for post in site.posts %}{"title":{{ post.title | jsonify }},"path":{{ post.path | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]
