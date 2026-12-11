@@ -46,7 +46,7 @@ form.addEventListener('submit', async event => {
     await verifyOwner(token);
     sessionToken = token;
     workspace.replaceChildren(byId('writer-content').content.cloneNode(true));
-    const writer = await import('./writer.js?v=owner-1');
+    const writer = await import('./writer.js?v=touch-1');
     writer.startWriter({
       async publicationToken() {
         await verifyOwner(sessionToken);
@@ -61,7 +61,7 @@ form.addEventListener('submit', async event => {
     entrance.hidden = true;
     workspace.inert = false;
     workspace.hidden = false;
-    byId('title').focus();
+    if (matchMedia('(pointer: fine)').matches) byId('title').focus();
   } catch (error) {
     lockScreen();
     feedback.textContent = error.message || '無法開啟寫作桌，請重新整理後再試。';
