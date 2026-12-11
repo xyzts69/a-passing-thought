@@ -136,7 +136,7 @@ function edited() {
 async function shelf() {
   const locals=db ? await getAll() : [];
   const sel=$('shelf');
-  sel.replaceChildren(new Option('選擇一篇…',''));
+  sel.replaceChildren(new Option('開啟筆記…',''));
   function group(title,entries) {
     if (!entries.length) return;
     const opt=element('optgroup');opt.label=title;
@@ -158,7 +158,7 @@ function render() {
   const list=$('blocks');list.replaceChildren();
   draft.blocks.forEach((b,i)=>{
     const block=element('section',undefined,'block');list.append(block);
-    const tools=element('div',undefined,'tools');
+    const tools=element('div',undefined,'tools photo-options');
     const actions=(index,delta)=>{const other=index+delta;[draft.blocks[other],draft.blocks[index]]=[draft.blocks[index],draft.blocks[other]];selected='';edited();render();};
     if(b.type==='text'){
       if(preview){block.append(element('div',b.text,'read-text'));return;}
@@ -189,11 +189,15 @@ function render() {
       if(!preview && b.photos.length===2) tools.append(button('拆成兩張',()=>{draft.blocks.splice(i,1,...b.photos.map(p=>({type:'photos',photos:[p]})));selected='';edited();render();}));
     }
     if(preview) return;
-    if(i>0) tools.append(button('上移',()=>actions(i,-1)));
-    if(i+1<draft.blocks.length) tools.append(button('下移',()=>actions(i,1)));
-    tools.append(button('下方插入段落',()=>addText(i+1)),button('下方插入照片',()=>pick(i+1)));
-    tools.append(button('移除',()=>{if(!confirm('從草稿移除這個段落或照片組？'))return;draft.blocks.splice(i,1);if(!draft.blocks.length)draft.blocks.push(textBlock());selected='';edited();render();}));
-    block.append(tools);
+    if(tools.childElementCount) block.append(tools);
+    const menu=element('details',undefined,'block-menu');
+    const actionsRow=element('div',undefined,'tools');
+    menu.append(element('summary',b.type==='text'?'段落操作':'照片操作'),actionsRow);
+    if(i>0) actionsRow.append(button('上移',()=>actions(i,-1)));
+    if(i+1<draft.blocks.length) actionsRow.append(button('下移',()=>actions(i,1)));
+    actionsRow.append(button('下方插入段落',()=>addText(i+1)),button('下方插入照片',()=>pick(i+1)));
+    actionsRow.append(button('移除',()=>{if(!confirm('從草稿移除這個段落或照片組？'))return;draft.blocks.splice(i,1);if(!draft.blocks.length)draft.blocks.push(textBlock());selected='';edited();render();}));
+    block.append(menu);
   });
 }
 function addText(i) {draft.blocks.splice(i,0,textBlock());edited();render();$('blocks').children[i].querySelector('textarea')?.focus();}
@@ -257,7 +261,7 @@ function utf8base64(text) {
   const bytes=new TextEncoder().encode(text);let out='';
   for(let i=0;i<bytes.length;i+=16384)out+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(out);
 }
-async function publish(token) {
+async function publish(token,progress=()=>{}) {
   const d=draft;
   const path=d.path || '_posts/'+d.date+'-note-'+d.id+'.md';
   if(!okPath(path)) throw Error('文章路徑有誤。');
@@ -269,13 +273,16 @@ async function publish(token) {
   if(current?.content && current.content.replace(/\s/g,'')===encoded) return {path,sha:current.sha,content};
   if((current?.sha || '')!==d.sha) throw Error('線上原稿有更新。請先下載草稿備份，再開啟網站上的版本核對。');
   const parent=await read('/git/commits/'+head), tree=[];
+  const imageCount=new Set(d.blocks.flatMap(b=>(b.photos||[]).filter(p=>p.data).map(p=>p.id))).size;
   for(const b of d.blocks){for(const p of b.photos || []){
     if(!p.data) continue;
     const filename=assetPath(p);
     if(tree.some(n=>n.path===filename)) continue;
+    progress('正在上傳照片 '+(tree.length+1)+'／'+imageCount+'…');
     const blob=await write('/git/blobs',{content:p.data.split(',')[1],encoding:'base64'});
     tree.push({path:filename,mode:'100644',type:'blob',sha:blob.sha});
   }}
+  progress('正在提交文章…');
   const blob=await write('/git/blobs',{content:encoded,encoding:'base64'});
   tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
   const next=await write('/git/trees',{base_tree:parent.tree.sha,tree});
@@ -285,6 +292,12 @@ async function publish(token) {
 }
 function on(id,event,fn){$(id).addEventListener(event,e=>Promise.resolve().then(()=>fn(e)).catch(err=>status(err.message)));}
 export function startWriter(session) {
+  const fileMenu=document.querySelector('.file-menu');
+  if(fileMenu) {
+    fileMenu.addEventListener('click',event=>{if(event.target.closest('button'))fileMenu.open=false;});
+    document.addEventListener('click',event=>{if(!fileMenu.contains(event.target))fileMenu.open=false;});
+    fileMenu.addEventListener('keydown',event=>{if(event.key==='Escape'){fileMenu.open=false;fileMenu.querySelector('summary').focus();}});
+  }
   on('lock','click',async()=>{
     const workspace=$('workspace');
     workspace.inert=true;
@@ -305,7 +318,7 @@ export function startWriter(session) {
     try {
       await save();
       const token=await session.publicationToken();
-      const {path,sha,content}=await publish(token), refreshed=importPost(content,draft.title,path,sha);
+      const {path,sha,content}=await publish(token,message=>{$('publish-status').textContent=message;}), refreshed=importPost(content,draft.title,path,sha);
       Object.assign(draft,{...refreshed,id:draft.id,rev:draft.rev});
       if(!catalog.some(p=>p.path===path))catalog.unshift({path,title:draft.title});
       else catalog.find(p=>p.path===path).title=draft.title;
@@ -324,5 +337,14 @@ export function startWriter(session) {
     try{const r=await fetch('editor-notes.json',{cache:'no-store'});if(!r.ok)throw Error();catalog=(await r.json()).filter(p=>okPath(p.path));await shelf();}
     catch{status('文章清單讀取失敗，可稍後重新整理。');}
   }
+  let paperWidth=0;
+  const paperSize=new ResizeObserver(([entry])=>{
+    const width=entry.contentRect.width;
+    if(width>0 && width!==paperWidth){
+      paperWidth=width;
+      document.querySelectorAll('#blocks textarea').forEach(resizeText);
+    }
+  });
+  paperSize.observe($('paper'));
   init();
 }
