@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>寫作桌 · 念頭筆記本</title><link rel="icon" href="notebook-icon.svg"><link rel="stylesheet" href="writer.css"><script src="writer.js" defer></script>
+</head><body>
+<header><a href="./">A Passing Thought</a><span>念頭筆記本</span></header>
+<main>
+<div class="mast"><h1>寫作桌</h1><div role="status" id="status">草稿存在這個瀏覽器</div></div>
+<nav aria-label="文章"><label>開啟筆記 <select id="shelf"><option value="">選擇一篇…</option></select></label><button id="new">新筆記</button><button id="preview" aria-pressed="false">預覽</button></nav>
+<div id="paper"><label class="sr" for="title">文章標題</label><input autocomplete="off" id="title" placeholder="文章標題"><h2 id="preview-title" hidden></h2><div id="blocks"></div>
+<div id="insert"><button id="addText">＋ 段落</button><button id="addPhoto">＋ 照片</button><input id="photos" hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif"></div></div>
+<footer><span>草稿只在這個瀏覽器自動儲存。清除網站資料前，請先下載備份。</span><div><button id="backup">下載草稿</button><button id="restore">匯入草稿</button><input hidden id="backup-file" type="file" accept=".json"><button class="primary" id="publish">準備公開</button></div></footer>
+</main>
+<dialog id="publish-box"><h2>公開到念頭筆記本</h2><p id="summary"></p><p>確認後，文章和新增的照片會一起送到公開的 GitHub 儲存庫。</p>
+<label for="key">GitHub 發布權杖</label><input id="key" type="password" autocomplete="off" spellcheck="false"><p class="minor">第一次使用可建立專屬權杖，儲存庫選 a-passing-thought，Contents 選 Read and write。權杖僅供這次發布使用。</p>
+<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">前往 GitHub 建立權杖 ↗</a>
+<p id="publish-status" role="status"></p><div class="actions"><button id="cancel">回到草稿</button><button class="primary" id="confirm">確認公開</button></div></dialog>
+</body></html>
