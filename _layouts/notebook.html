@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% if page.date %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}</title>
   <link rel="stylesheet" href="{{ '/notebook.css' | relative_url | escape }}">
+  <link rel="icon" type="image/svg+xml" href="{{ '/notebook-icon.svg' | relative_url | escape }}">
+  <link rel="apple-touch-icon" href="https://github.com/user-attachments/assets/ef07558a-b109-4f40-9117-fb7143469838">
+  <meta property="og:title" content="{% if page.date %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }}">
+  <meta property="og:type" content="{% if page.date %}article{% else %}website{% endif %}">
+  <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
+  <meta property="og:image" content="https://github.com/user-attachments/assets/c22ead66-593a-4655-a858-e5d0b4c799d1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="黑底上的黃色顏文字">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <div class="frame">
