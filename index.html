@@ -1,0 +1,20 @@
+---
+layout: notebook
+---
+<div class="cover"><h1>念頭筆記本</h1></div>
+<section aria-labelledby="contents-heading">
+  <h2 class="section-title" id="contents-heading">筆記目錄</h2>
+  {% if site.posts.size > 0 %}
+  <ol class="entries">
+    {% for post in site.posts %}
+    <li><a class="entry" href="{{ post.url | relative_url | escape }}">
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+      <span class="entry-title">{{ post.title | escape }}</span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a></li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="empty">目前還沒有公開的筆記。</p>
+  {% endif %}
+</section>
